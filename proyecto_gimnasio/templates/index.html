@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PowerFit Gym</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --panel: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #16a34a;
+        --accent-2: #2563eb;
+        --danger: #dc2626;
+        --border: #dbe4ee;
+        --code-bg: #f1f5f9;
+        --code-text: #1e2937;
+      }
+      body.dark {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: #111c2f;
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --accent: #22c55e;
+        --accent-2: #60a5fa;
+        --danger: #f87171;
+        --border: #334155;
+        --code-bg: #1e2937;
+        --code-text: #e2e8f0;
+      }
+      
+      * { box-sizing: border-box; }
+      body { 
+        margin: 0; 
+        font-family: 'Segoe UI', Arial, sans-serif; 
+        background: linear-gradient(135deg, #eff6ff 0%, var(--bg) 100%); 
+        color: var(--text); 
+        min-height: 100vh; 
+      }
+      .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+      header { 
+        background: var(--panel); 
+        border: 1px solid var(--border); 
+        border-radius: 20px; 
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        padding: 18px 24px; 
+        margin-bottom: 24px;
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .title { font-size: 2rem; font-weight: 800; margin: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+      .muted { color: var(--muted); }
+      
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      button, input, select { 
+        padding: 12px 14px; 
+        border-radius: 12px; 
+        border: 1px solid var(--border); 
+        font-size: 1rem; 
+        color: var(--text); 
+        background: #f8fafc; 
+      }
+      body.dark button, body.dark input, body.dark select { background: #0f172a; }
+      button { cursor: pointer; font-weight: 700; transition: all 0.2s; }
+      button:hover { transform: translateY(-2px); }
+
+      .primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: white; border: none; }
+      .secondary { background: #e2e8f0; color: #0f172a; }
+      body.dark .secondary { background: #334155; color: white; }
+      .danger { background: var(--danger); color: white; }
+
+      .hero { padding: 28px; margin-bottom: 24px; text-align: center; }
+      .hero h2 { margin: 0 0 8px 0; color: var(--accent); font-size: 1.8rem; }
+
+      .grid { display: grid; gap: 24px; grid-template-columns: 1.1fr 0.9fr; }
+      .card { 
+        background: var(--panel); 
+        border: 1px solid var(--border); 
+        border-radius: 20px; 
+        padding: 24px; 
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      .class-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      .class-item { 
+        padding: 18px; 
+        border: 1px solid var(--border); 
+        border-radius: 16px; 
+        background: #f8fafc; 
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+      body.dark .class-item { background: #0f172a; }
+      .class-item:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+      form { display: grid; gap: 16px; }
+      .row { display: flex; gap: 12px; }
+      .row > * { flex: 1; }
+
+      .field-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Modal API */
+      .modal { 
+        position: fixed; inset: 0; background: rgba(0,0,0,0.65); 
+        display: none; align-items: center; justify-content: center; 
+        z-index: 1000; padding: 20px;
+      }
+      .modal-content {
+        background: var(--panel);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 620px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 28px;
+        color: var(--text);
+      }
+      .modal-content pre {
+        background: var(--code-bg);
+        color: var(--code-text);
+        padding: 20px;
+        border-radius: 12px;
+        overflow: auto;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        border: 1px solid var(--border);
+      }
+
+      @media (max-width: 900px) { 
+        .grid { grid-template-columns: 1fr; } 
+        header { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1 class="title">PowerFit Gym</h1>
+          <p class="muted">Gestiona tus clases y reservas</p>
+        </div>
+        <div class="actions">
+          <button id="api-btn" class="secondary">🔍 Ver API</button>
+          <button id="theme-btn" class="secondary">Tema oscuro</button>
+        </div>
+      </header>
+
+      <section class="hero card">
+        <h2>¡Reserva tu clase favorita!</h2>
+        <p class="muted">Elige una clase y completa tus datos</p>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h3>Clases disponibles</h3>
+          <div id="clases-list" class="class-list"></div>
+        </section>
+
+        <section id="panel" class="card">
+          <h3 id="panel-title">Reserva tu clase</h3>
+          <p id="panel-text" class="muted">Completa tus datos para confirmar la reserva</p>
+          
+          <form id="inscripcion-form">
+            <div>
+              <div class="field-label">👤 Nombre completo</div>
+              <input id="nombre" placeholder="Tu nombre" required />
+            </div>
+            <div class="row">
+              <div style="flex:1">
+                <div class="field-label">✉️ Correo electrónico</div>
+                <input id="email" type="email" placeholder="ejemplo@email.com" required />
+              </div>
+              <div style="flex:1">
+                <div class="field-label">📱 Teléfono</div>
+                <input id="telefono" placeholder="+56 9 ..." required />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="field-label">🎂 Edad</div>
+                <input id="edad" type="number" min="1" max="120" placeholder="Edad" required />
+              </div>
+              <div>
+                <div class="field-label">📅 Fecha</div>
+                <input id="fecha" type="date" required />
+              </div>
+              <div>
+                <div class="field-label">🕒 Hora</div>
+                <input id="hora" type="time" required />
+              </div>
+            </div>
+            <div>
+              <div class="field-label">🏋️ Clase</div>
+              <select id="clase" required></select>
+            </div>
+
+            <div class="row">
+              <button class="primary" type="submit">Reservar Clase</button>
+              <button id="cancel-edit" class="secondary hidden" type="button">Cancelar</button>
+            </div>
+          </form>
+
+          <div id="message" style="margin-top:12px; font-weight:600;"></div>
+          <div id="reservations-list" style="margin-top:24px;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal API -->
+    <div id="api-modal" class="modal">
+      <div class="modal-content">
+        <h2>🛠 API de PowerFit Gym</h2>
+        <p class="muted">Endpoints disponibles</p>
+        <pre>
+GET    /                    → Página principal
+GET    /api/clases          → Listar todas las clases
+GET    /api/clases/{id}     → Obtener clase por ID
+
+Datos de ejemplo:
+• Spinning
+• Zumba
+• CrossFit
+• Yoga
+• Musculación
+        </pre>
+        <button id="close-modal" class="primary" style="margin-top:20px; width:auto; padding:12px 28px;">Cerrar</button>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_INSCRIPTIONS = 'powerfit_inscripciones';
+      const STORAGE_THEME = 'powerfit_theme';
+
+      const themeBtn = document.getElementById('theme-btn');
+      const apiBtn = document.getElementById('api-btn');
+      const apiModal = document.getElementById('api-modal');
+      const closeModal = document.getElementById('close-modal');
+      const panelTitle = document.getElementById('panel-title');
+      const panelText = document.getElementById('panel-text');
+      const classesList = document.getElementById('clases-list');
+      const inscripcionForm = document.getElementById('inscripcion-form');
+      const message = document.getElementById('message');
+      const reservationsList = document.getElementById('reservations-list');
+      const cancelEdit = document.getElementById('cancel-edit');
+
+      let clases = [];
+      let inscripciones = [];
+      let editingInscriptionId = null;
+
+      function getInscripciones() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_INSCRIPTIONS)) || []; } catch { return []; }
+      }
+
+      function saveInscripciones() {
+        localStorage.setItem(STORAGE_INSCRIPTIONS, JSON.stringify(inscripciones));
+      }
+
+      function applyTheme(theme) {
+        document.body.classList.toggle('dark', theme === 'dark');
+        themeBtn.textContent = theme === 'dark' ? 'Tema claro' : 'Tema oscuro';
+        localStorage.setItem(STORAGE_THEME, theme);
+      }
+
+      function setTodayMinDate() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('fecha').setAttribute('min', today);
+      }
+
+      function renderClases() {
+        if (!clases.length) {
+          classesList.innerHTML = '<p class="muted">Cargando clases...</p>';
+          return;
+        }
+        classesList.innerHTML = clases.map(clase => `
+          <article class="class-item" onclick="showClassDetails(${clase.id})">
+            <span class="badge">${clase.categoria}</span>
+            <h4>${clase.nombre}</h4>
+            <p class="muted">${clase.descripcion}</p>
+            <p class="price">$${clase.precio.toLocaleString('es-CL')}</p>
+            <p class="${clase.disponible ? 'status' : 'status off'}">${clase.disponible ? 'Disponible' : 'No disponible'}</p>
+          </article>
+        `).join('');
+      }
+
+      function showClassDetails(id) {
+        const clase = clases.find(c => c.id === id);
+        if (!clase) return;
+        document.getElementById('clase').value = clase.id;
+        panelTitle.textContent = `Reservando: ${clase.nombre}`;
+        panelText.textContent = `Completa tus datos para ${clase.nombre}`;
+      }
+
+      function renderClaseSelect() {
+        const select = document.getElementById('clase');
+        select.innerHTML = '<option value="">Selecciona una clase</option>' + 
+          clases.filter(c => c.disponible)
+               .map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      }
+
+      function renderInscripciones() {
+        inscripciones = getInscripciones();
+        if (!inscripciones.length) {
+          reservationsList.innerHTML = '<p class="muted">Aún no tienes reservas.</p>';
+          return;
+        }
+        reservationsList.innerHTML = inscripciones.map(entry => {
+          const clase = clases.find(c => c.id === Number(entry.claseId));
+          return `
+            <div class="class-item">
+              <strong>${entry.nombre}</strong><br>
+              <span class="muted">${clase ? clase.nombre : entry.claseNombre}</span><br>
+              📧 ${entry.email} | 📱 ${entry.telefono} | 🎂 ${entry.edad} años<br>
+              📅 <strong>${entry.fecha}</strong> 🕒 <strong>${entry.hora}</strong>
+              <div style="margin-top:12px; display:flex; gap:8px;">
+                <button class="secondary" onclick="editInscription(${entry.id})">Editar</button>
+                <button class="danger" onclick="deleteInscription(${entry.id})">Eliminar</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function resetInscriptionForm() {
+        inscripcionForm.reset();
+        editingInscriptionId = null;
+        cancelEdit.classList.add('hidden');
+        setTodayMinDate();
+      }
+
+      function editInscription(id) {
+        const item = inscripciones.find(e => e.id === id);
+        if (!item) return;
+        editingInscriptionId = id;
+        document.getElementById('nombre').value = item.nombre;
+        document.getElementById('email').value = item.email;
+        document.getElementById('telefono').value = item.telefono;
+        document.getElementById('edad').value = item.edad;
+        document.getElementById('fecha').value = item.fecha;
+        document.getElementById('hora').value = item.hora;
+        document.getElementById('clase').value = item.claseId;
+        cancelEdit.classList.remove('hidden');
+      }
+
+      function deleteInscription(id) {
+        if (!confirm('¿Eliminar esta reserva?')) return;
+        inscripciones = inscripciones.filter(e => e.id !== id);
+        saveInscripciones();
+        renderInscripciones();
+      }
+
+      inscripcionForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = {
+          id: editingInscriptionId || Date.now(),
+          nombre: document.getElementById('nombre').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          telefono: document.getElementById('telefono').value.trim(),
+          edad: document.getElementById('edad').value,
+          fecha: document.getElementById('fecha').value,
+          hora: document.getElementById('hora').value,
+          claseId: document.getElementById('clase').value,
+          claseNombre: document.getElementById('clase').selectedOptions[0]?.text || ''
+        };
+
+        if (Object.values(data).some(v => !v)) {
+          message.innerHTML = '<span style="color:#dc2626;">⚠️ Completa todos los campos</span>';
+          return;
+        }
+
+        if (editingInscriptionId) {
+          inscripciones = inscripciones.map(entry => entry.id === editingInscriptionId ? data : entry);
+        } else {
+          inscripciones.push(data);
+        }
+
+        saveInscripciones();
+        renderInscripciones();
+        message.innerHTML = '<span style="color:#16a34a;">✅ ¡Reserva guardada exitosamente!</span>';
+        resetInscriptionForm();
+      });
+
+      cancelEdit.addEventListener('click', resetInscriptionForm);
+      
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      apiBtn.addEventListener('click', () => apiModal.style.display = 'flex');
+      closeModal.addEventListener('click', () => apiModal.style.display = 'none');
+      apiModal.addEventListener('click', (e) => {
+        if (e.target === apiModal) apiModal.style.display = 'none';
+      });
+
+      window.editInscription = editInscription;
+      window.deleteInscription = deleteInscription;
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        const savedTheme = localStorage.getItem(STORAGE_THEME) || 'dark';
+        applyTheme(savedTheme);
+        setTodayMinDate();
+        
+        try {
+          const res = await fetch('/api/clases');
+          const data = await res.json();
+          clases = data.clases || [];
+        } catch (err) {
+          console.error("Error cargando clases", err);
+        }
+
+        renderClases();
+        renderClaseSelect();
+        renderInscripciones();
+      });
+    </script>
+  </body>
+</html>
